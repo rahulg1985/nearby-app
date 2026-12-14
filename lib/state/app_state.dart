@@ -22,11 +22,7 @@ class ScoredPerson {
 /// service interfaces, so demo ↔ Firebase and iOS ↔ Android are swaps,
 /// not rewrites.
 class AppState extends ChangeNotifier {
-  AppState({
-    required this.backend,
-    required this.location,
-    required this.ble,
-  }) {
+  AppState({required this.backend, required this.location, required this.ble}) {
     if (backend is DemoBackend) {
       final demo = backend as DemoBackend;
       demo.onSimulatedWaveBack = _onWaveBack;
@@ -48,14 +44,14 @@ class AppState extends ChangeNotifier {
 
   // --- visibility (FR-3) ---
   DateTime? visibleUntil;
+  Duration? visibilityTotal;
   bool ghostMode = false;
   Timer? _visibilityTimer;
   bool get isVisible =>
       !ghostMode &&
       visibleUntil != null &&
       DateTime.now().isBefore(visibleUntil!);
-  Duration? get visibilityRemaining =>
-      visibleUntil?.difference(DateTime.now());
+  Duration? get visibilityRemaining => visibleUntil?.difference(DateTime.now());
 
   // --- discovery ---
   List<ScoredPerson> nearby = const [];
@@ -111,6 +107,7 @@ class AppState extends ChangeNotifier {
   Future<void> goVisible(Duration duration) async {
     ghostMode = false;
     visibleUntil = DateTime.now().add(duration);
+    visibilityTotal = duration;
     _visibilityTimer?.cancel();
     _visibilityTimer = Timer(duration, endVisibility);
     await _publishPresence(force: true);
@@ -122,6 +119,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> endVisibility() async {
     visibleUntil = null;
+    visibilityTotal = null;
     _visibilityTimer?.cancel();
     _throttle.reset();
     await ble.stop();
@@ -191,18 +189,17 @@ class AppState extends ChangeNotifier {
       scoreMatch(me!.tags, other.tags, mode: modeFilter);
 
   void _rescore() {
-    nearby = nearby
-        .map((s) => ScoredPerson(s.person, _score(s.profile)))
-        .toList()
-      ..sort((a, b) => b.match.score.compareTo(a.match.score));
+    nearby =
+        nearby.map((s) => ScoredPerson(s.person, _score(s.profile))).toList()
+          ..sort((a, b) => b.match.score.compareTo(a.match.score));
   }
 
   Future<void> refreshNearby() async {
     if (userId == null || me == null) return;
     loadingNearby = true;
     notifyListeners();
-    final center = await location.currentPoint() ??
-        const GeoPoint(41.889, -87.635);
+    final center =
+        await location.currentPoint() ?? const GeoPoint(41.889, -87.635);
     await _publishPresence();
     final people = await backend.nearbyPeople(
       userId: userId!,
@@ -210,12 +207,13 @@ class AppState extends ChangeNotifier {
       radiusKm: radiusKm,
       eventId: eventOnly ? currentEvent?.id : null,
     );
-    nearby = people
-        .where((p) => !blockedIds.contains(p.profile.id))
-        .where((p) => p.profile.modes.contains(modeFilter))
-        .map((p) => ScoredPerson(p, _score(p.profile)))
-        .toList()
-      ..sort((a, b) => b.match.score.compareTo(a.match.score));
+    nearby =
+        people
+            .where((p) => !blockedIds.contains(p.profile.id))
+            .where((p) => p.profile.modes.contains(modeFilter))
+            .map((p) => ScoredPerson(p, _score(p.profile)))
+            .toList()
+          ..sort((a, b) => b.match.score.compareTo(a.match.score));
     loadingNearby = false;
     notifyListeners();
   }
@@ -230,9 +228,11 @@ class AppState extends ChangeNotifier {
   Future<void> refreshInbox() async {
     if (userId == null) return;
     incomingWaves = (await backend.incomingWaves(userId!))
-        .where((p) =>
-            !blockedIds.contains(p.id) &&
-            waveStates[p.id] != WaveState.matched)
+        .where(
+          (p) =>
+              !blockedIds.contains(p.id) &&
+              waveStates[p.id] != WaveState.matched,
+        )
         .toList();
     await _refreshThreads();
     notifyListeners();
@@ -260,8 +260,7 @@ class AppState extends ChangeNotifier {
   }
 
   void ignoreWave(UserProfile person) {
-    incomingWaves =
-        incomingWaves.where((p) => p.id != person.id).toList();
+    incomingWaves = incomingWaves.where((p) => p.id != person.id).toList();
     notifyListeners();
   }
 
@@ -272,8 +271,7 @@ class AppState extends ChangeNotifier {
 
   void _createMatch(UserProfile person) {
     waveStates[person.id] = WaveState.matched;
-    incomingWaves =
-        incomingWaves.where((p) => p.id != person.id).toList();
+    incomingWaves = incomingWaves.where((p) => p.id != person.id).toList();
     final match = _score(person);
     final thread = MatchThread(
       id: 'match-${person.id}',
@@ -306,15 +304,17 @@ class AppState extends ChangeNotifier {
       sentAt: DateTime.now(),
     );
     threads = threads
-        .map((t) => t.id == threadId
-            ? MatchThread(
-                id: t.id,
-                other: t.other,
-                matchedAt: t.matchedAt,
-                sharedTags: t.sharedTags,
-                messages: [...t.messages, message],
-              )
-            : t)
+        .map(
+          (t) => t.id == threadId
+              ? MatchThread(
+                  id: t.id,
+                  other: t.other,
+                  matchedAt: t.matchedAt,
+                  sharedTags: t.sharedTags,
+                  messages: [...t.messages, message],
+                )
+              : t,
+        )
         .toList();
     notifyListeners();
     await backend.sendMessage(threadId, message);
@@ -333,8 +333,7 @@ class AppState extends ChangeNotifier {
   Future<void> block(UserProfile person) async {
     blockedIds.add(person.id);
     nearby = nearby.where((s) => s.profile.id != person.id).toList();
-    incomingWaves =
-        incomingWaves.where((p) => p.id != person.id).toList();
+    incomingWaves = incomingWaves.where((p) => p.id != person.id).toList();
     threads = threads.where((t) => t.other.id != person.id).toList();
     await backend.block(userId!, person.id);
     notifyListeners();

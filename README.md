@@ -1,4 +1,4 @@
-# Nearby (working name) — social discovery app V1
+# Nearby (working name) — social discovery app V2 UI
 
 Meet people physically near you who share something meaningful — profession,
 company, college, hobbies, sports, languages, hometown. GPS wide net +
@@ -6,7 +6,17 @@ Bluetooth close net, rarity-weighted on-device match scoring, wave → mutual
 wave → chat, Event Mode. Requirements: v1.1 doc in
 `~/workspace/goals/nearby-match-social-app/files/`.
 
-**Status: V1 built, demo mode default.** iOS first; Android architecture
+**Status: V2 UI upgrade built (2026-12-14), demo mode default.**
+V2 (per `docs/UI_COMPETITOR_AUDIT.md`): match celebration (convergence
+spring, ring burst, hand-rolled violet confetti, success haptics), profile
+photos (pick + square crop, stored on-device as base64 in demo mode;
+gradient-initial placeholders, no stock photos), one profile prompt +
+on-device icebreaker openers + match-context chat header, radar life
+(arrival springs, BLE pulse rings, sweep-ping highlights, breathing
+centre), motion basics (wave particle burst, breathing visibility pill
+with countdown ring, staggered card entrances, shimmer skeleton, haptics
+pass). Reduce Motion softens all of it, never gates function. New free
+deps: `image_picker`, `image`. iOS photo/camera usage strings added. iOS first; Android architecture
 ready (same Flutter codebase, platform permissions already declared).
 Zero-cost launch shape: Firebase free tier, no Redis, throttled presence
 writes, on-device scoring, no map SDK (§13 of the doc).

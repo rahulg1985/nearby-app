@@ -75,5 +75,9 @@
 	<string>Nearby uses Bluetooth to detect visible people in the same room, using rotating anonymous identifiers.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Nearby uses Bluetooth to detect visible people in the same room, using rotating anonymous identifiers.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Nearby lets you choose a profile photo so nearby people can recognise you.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Nearby lets you take a profile photo so nearby people can recognise you.</string>
 </dict>
 </plist>

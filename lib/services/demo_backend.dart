@@ -195,7 +195,10 @@ class DemoBackend implements NearbyBackend {
 
   @override
   Future<void> report(
-      String userId, String reportedId, ReportReason reason) async {}
+    String userId,
+    String reportedId,
+    ReportReason reason,
+  ) async {}
 
   @override
   Future<void> deleteAccount(String userId) async {
@@ -227,6 +230,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Priya Sharma',
         headline: 'Power Platform Consultant',
         bio: 'Building Copilot agents. Always up for chai and tech talk.',
+        promptQuestion: 'Ask me about…',
+        promptAnswer: 'Copilot agents that actually ship',
         verified: true,
         tags: ProfileTags(
           profession: 'Power Platform Architect',
@@ -249,6 +254,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Marcus Lee',
         headline: 'Product Manager, fintech',
         bio: 'New in Chicago. Looking for a running crew.',
+        promptQuestion: 'Here to find…',
+        promptAnswer: 'a weekend running crew',
         tags: ProfileTags(
           profession: 'Product Manager',
           company: 'Stripe',
@@ -270,6 +277,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Asha Patel',
         headline: 'Azure AI Engineer',
         bio: 'Agents, RAG, and weekend badminton.',
+        promptQuestion: 'Working on…',
+        promptAnswer: 'an agent that plays badminton scheduling Tetris',
         verified: true,
         tags: ProfileTags(
           profession: 'AI Engineer',
@@ -290,6 +299,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Diego Ramirez',
         headline: 'iOS Developer',
         bio: 'SwiftUI by day, salsa by night.',
+        promptQuestion: 'My weekend usually looks like…',
+        promptAnswer: 'salsa, then SwiftUI side projects',
         tags: ProfileTags(
           profession: 'iOS Developer',
           company: 'Spotify',
@@ -310,6 +321,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Kenji Watanabe',
         headline: 'Data Scientist',
         bio: 'Chess, ramen, and ML papers.',
+        promptQuestion: 'Two truths and a lie',
+        promptAnswer: 'I have beaten a chess master. Twice.',
         tags: ProfileTags(
           profession: 'Data Scientist',
           company: 'Google',
@@ -329,6 +342,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Sofia Rossi',
         headline: 'UX Designer',
         bio: 'Design systems and espresso.',
+        promptQuestion: 'Best spot near here?',
+        promptAnswer: 'the espresso bar two blocks east',
         tags: ProfileTags(
           profession: 'UX Designer',
           company: 'Figma',
@@ -348,6 +363,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Rohan Mehta',
         headline: 'Startup Founder',
         bio: 'Building in logistics. Cricket on Sundays.',
+        promptQuestion: 'Here to find…',
+        promptAnswer: 'a technical co-founder',
         tags: ProfileTags(
           profession: 'Founder',
           company: 'Stealth',
@@ -367,6 +384,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Emma Johnson',
         headline: 'Marketing Lead',
         bio: 'Trail runner, book club regular.',
+        promptQuestion: 'Ask me about…',
+        promptAnswer: 'trail routes within an hour of the city',
         tags: ProfileTags(
           profession: 'Marketing Manager',
           company: 'HubSpot',
@@ -386,6 +405,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Vikram Singh',
         headline: 'Cloud Architect',
         bio: 'Azure, Kubernetes, and old Bollywood songs.',
+        promptQuestion: 'My weekend usually looks like…',
+        promptAnswer: 'old Bollywood songs and cricket',
         tags: ProfileTags(
           profession: 'Cloud Architect',
           company: 'Amazon',
@@ -405,6 +426,8 @@ class DemoBackend implements NearbyBackend {
         displayName: 'Lena Fischer',
         headline: 'Research Scientist',
         bio: 'NLP researcher. Bouldering twice a week.',
+        promptQuestion: 'Working on…',
+        promptAnswer: 'NLP that understands Hinglish',
         verified: true,
         tags: ProfileTags(
           profession: 'AI Engineer',

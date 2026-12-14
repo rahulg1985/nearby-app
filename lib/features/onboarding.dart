@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../core/icebreakers.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../services/app_config.dart';
 import '../state/app_state.dart';
+import '../widgets/components.dart';
+import 'photo_flow.dart';
 
 /// Onboarding under one minute (§14.6): sign-in → age gate → profile →
 /// tag picker → permission priming → radar. Max 5 steps, progress dots.
@@ -25,17 +28,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _college = TextEditingController();
   final _hometown = TextEditingController();
   final _selectedTags = <String>{};
+  final _promptAnswer = TextEditingController();
+  String _promptQuestion = profilePrompts.first;
+  String? _photoBase64;
   final _modes = <MatchMode>{MatchMode.network, MatchMode.social};
 
   static const _tagOptions = <String, List<String>>{
     'Hobbies': [
-      'Cricket', 'Photography', 'Board games', 'Music', 'Cooking',
-      'Reading', 'Hiking', 'Chess', 'Dancing', 'Investing',
+      'Cricket',
+      'Photography',
+      'Board games',
+      'Music',
+      'Cooking',
+      'Reading',
+      'Hiking',
+      'Chess',
+      'Dancing',
+      'Investing',
     ],
     'Sports': ['Cricket', 'Running', 'Badminton', 'Gym', 'Tennis', 'Yoga'],
     'Languages': ['Hindi', 'English', 'Spanish', 'Gujarati', 'Punjabi'],
     'Goals': [
-      'Tech meetups', 'Find friends', 'Find mentors', 'Find co-founder',
+      'Tech meetups',
+      'Find friends',
+      'Find mentors',
+      'Find co-founder',
       'Activity partners',
     ],
   };
@@ -58,6 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _profession.dispose();
     _college.dispose();
     _hometown.dispose();
+    _promptAnswer.dispose();
     super.dispose();
   }
 
@@ -78,13 +96,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
-    List<String> pick(String group) => _tagOptions[group]!
-        .where(_selectedTags.contains)
-        .toList();
+    List<String> pick(String group) =>
+        _tagOptions[group]!.where(_selectedTags.contains).toList();
     final profile = UserProfile(
       id: widget.state.userId ?? 'demo-me',
       displayName: _name.text.trim().isEmpty ? 'Rahul' : _name.text.trim(),
       headline: _headline.text.trim(),
+      photoBase64: _photoBase64,
+      promptQuestion: _promptAnswer.text.trim().isEmpty ? '' : _promptQuestion,
+      promptAnswer: _promptAnswer.text.trim(),
       modes: _modes,
       tags: ProfileTags(
         profession: _profession.text.trim(),
@@ -173,8 +193,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _signingIn ? null : () => _signIn('google'),
-              style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(44, 48)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
               icon: const Icon(Icons.g_mobiledata),
               label: const Text('Sign in with Google'),
             ),
@@ -185,7 +204,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 'so you can test every flow.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: context.tokens.textSecondary, fontSize: 13),
+                  color: context.tokens.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ],
           ],
@@ -194,8 +215,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Confirm your age',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Confirm your age',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
               '${AppConfig.appName} is for adults (18+). Your date of birth '
@@ -204,12 +227,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             const SizedBox(height: 24),
             OutlinedButton.icon(
-              style:
-                  OutlinedButton.styleFrom(minimumSize: const Size(44, 52)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(44, 52)),
               icon: const Icon(Icons.cake_outlined),
-              label: Text(_dob == null
-                  ? 'Select date of birth'
-                  : 'Born ${_dob!.year}-${_dob!.month.toString().padLeft(2, '0')}-${_dob!.day.toString().padLeft(2, '0')}'),
+              label: Text(
+                _dob == null
+                    ? 'Select date of birth'
+                    : 'Born ${_dob!.year}-${_dob!.month.toString().padLeft(2, '0')}-${_dob!.day.toString().padLeft(2, '0')}',
+              ),
               onPressed: () async {
                 final picked = await showDatePicker(
                   context: context,
@@ -222,8 +246,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             if (_dob != null && !_ageOk) ...[
               const SizedBox(height: 12),
-              Text('You must be 18 or older to use ${AppConfig.appName}.',
-                  style: TextStyle(color: context.tokens.danger)),
+              Text(
+                'You must be 18 or older to use ${AppConfig.appName}.',
+                style: TextStyle(color: context.tokens.danger),
+              ),
             ],
             const SizedBox(height: 24),
             FilledButton(
@@ -236,11 +262,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Your profile',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text('Your profile', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
-            Text('This is what nearby people see when you are visible.',
-                style: TextStyle(color: context.tokens.textSecondary)),
+            Text(
+              'This is what nearby people see when you are visible.',
+              style: TextStyle(color: context.tokens.textSecondary),
+            ),
             const SizedBox(height: 20),
             TextField(
               controller: _name,
@@ -251,7 +278,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             TextField(
               controller: _headline,
               decoration: const InputDecoration(
-                  labelText: 'Headline (e.g. Power Platform Architect)'),
+                labelText: 'Headline (e.g. Power Platform Architect)',
+              ),
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 12),
@@ -273,8 +301,59 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 20),
-            Text('I am here for',
-                style: Theme.of(context).textTheme.titleMedium),
+            Center(
+              child: PhotoPickerAvatar(
+                onPicked: (b64) => setState(() => _photoBase64 = b64),
+                child: Avatar(
+                  profile: UserProfile(
+                    id: 'me-preview',
+                    displayName: _name.text.trim().isEmpty
+                        ? 'You'
+                        : _name.text.trim(),
+                    photoBase64: _photoBase64,
+                  ),
+                  size: 96,
+                  ring: true,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _photoBase64 == null
+                  ? 'Add a photo — profiles with photos get waved at more'
+                  : 'Looking good! Tap to change',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: context.tokens.textSecondary),
+            ),
+            const SizedBox(height: 20),
+            Text('Your prompt', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final q in profilePrompts)
+                  ChoiceChip(
+                    label: Text(q),
+                    selected: _promptQuestion == q,
+                    onSelected: (_) => setState(() => _promptQuestion = q),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _promptAnswer,
+              decoration: InputDecoration(
+                labelText: 'Your answer',
+                hintText: _promptQuestion,
+              ),
+              textCapitalization: TextCapitalization.sentences,
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'I am here for',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -306,8 +385,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Pick your tags',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Pick your tags',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
               'Shared tags power your match score. Pick at least 3 — '
@@ -316,8 +397,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             for (final entry in _tagOptions.entries) ...[
               const SizedBox(height: 20),
-              Text(entry.key.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                entry.key.toUpperCase(),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -328,9 +411,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       label: Text(tag),
                       selected: _selectedTags.contains(tag),
                       onSelected: (on) => setState(() {
-                        on
-                            ? _selectedTags.add(tag)
-                            : _selectedTags.remove(tag);
+                        on ? _selectedTags.add(tag) : _selectedTags.remove(tag);
                       }),
                     ),
                 ],
@@ -341,9 +422,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               onPressed: _selectedTags.length >= 3
                   ? () => setState(() => _step = 4)
                   : null,
-              child: Text(_selectedTags.length >= 3
-                  ? 'Continue'
-                  : 'Pick ${3 - _selectedTags.length} more'),
+              child: Text(
+                _selectedTags.length >= 3
+                    ? 'Continue'
+                    : 'Pick ${3 - _selectedTags.length} more',
+              ),
             ),
           ],
         );
@@ -351,8 +434,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Two permissions, explained',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Two permissions, explained',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 20),
             _PermissionRow(
               icon: Icons.place_outlined,
@@ -393,8 +478,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _PermissionRow extends StatelessWidget {
-  const _PermissionRow(
-      {required this.icon, required this.title, required this.body});
+  const _PermissionRow({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
   final IconData icon;
   final String title;
   final String body;
@@ -415,8 +503,7 @@ class _PermissionRow extends StatelessWidget {
             children: [
               Text(title, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 4),
-              Text(body,
-                  style: TextStyle(color: context.tokens.textSecondary)),
+              Text(body, style: TextStyle(color: context.tokens.textSecondary)),
             ],
           ),
         ),

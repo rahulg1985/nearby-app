@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../core/icebreakers.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../services/app_config.dart';
 import '../state/app_state.dart';
 import '../widgets/components.dart';
+import 'photo_flow.dart';
 import 'profile_card.dart';
 
 /// Event Mode (FR-8): join by 6-digit code, create an event, attendee list
@@ -57,21 +59,26 @@ class _EventsScreenState extends State<EventsScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.event,
-                            color: context.tokens.accent, size: 28),
+                        Icon(
+                          Icons.event,
+                          color: context.tokens.accent,
+                          size: 28,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(event.name,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium),
-                              Text(event.venue,
-                                  style: TextStyle(
-                                      color:
-                                          context.tokens.textSecondary)),
+                              Text(
+                                event.name,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              Text(
+                                event.venue,
+                                style: TextStyle(
+                                  color: context.tokens.textSecondary,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -83,8 +90,7 @@ class _EventsScreenState extends State<EventsScreen> {
                       '${event.attendeeCount} attending. '
                       'Inside an event you are discoverable only to '
                       'attendees, only during the event.',
-                      style:
-                          TextStyle(color: context.tokens.textSecondary),
+                      style: TextStyle(color: context.tokens.textSecondary),
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton(
@@ -96,24 +102,30 @@ class _EventsScreenState extends State<EventsScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text('WHO TO TALK TO HERE',
-                style: Theme.of(context).textTheme.labelSmall),
+            Text(
+              'WHO TO TALK TO HERE',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
             const SizedBox(height: 10),
             if (!state.isVisible)
               const Text(
-                  'Go visible on the Nearby tab to see attendees ranked '
-                  'by match score.')
+                'Go visible on the Nearby tab to see attendees ranked '
+                'by match score.',
+              )
             else
               for (final p in state.nearby)
                 Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     leading: Avatar(
-                        profile: p.profile,
-                        size: 52,
-                        ring: p.person.bleDetected),
+                      profile: p.profile,
+                      size: 52,
+                      ring: p.person.bleDetected,
+                    ),
                     title: Text(p.profile.displayName),
                     subtitle: Text(
                       p.match.sharedTags.isEmpty
@@ -127,8 +139,10 @@ class _EventsScreenState extends State<EventsScreen> {
                   ),
                 ),
           ] else ...[
-            Text('Join an event',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Join an event',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
               'Events are where ${AppConfig.appName} shines: a room full '
@@ -153,8 +167,10 @@ class _EventsScreenState extends State<EventsScreen> {
               child: Text(_joining ? 'Joining…' : 'Join event'),
             ),
             const SizedBox(height: 32),
-            Text('Host an event',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Host an event',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
               'Create an event and share the join code with attendees.',
@@ -162,8 +178,7 @@ class _EventsScreenState extends State<EventsScreen> {
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
-              style:
-                  OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
               icon: const Icon(Icons.add),
               label: const Text('Create event'),
               onPressed: () => _showCreate(context),
@@ -183,13 +198,16 @@ class _EventsScreenState extends State<EventsScreen> {
       showDragHandle: true,
       builder: (context) => Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 0, 20, 28 + MediaQuery.of(context).viewInsets.bottom),
+          20,
+          0,
+          20,
+          28 + MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Create event',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text('Create event', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
             TextField(
               controller: name,
@@ -206,17 +224,17 @@ class _EventsScreenState extends State<EventsScreen> {
             FilledButton(
               onPressed: () async {
                 final event = await widget.state.createEvent(
-                  name.text.trim().isEmpty
-                      ? 'My Event'
-                      : name.text.trim(),
+                  name.text.trim().isEmpty ? 'My Event' : name.text.trim(),
                   venue.text.trim(),
                 );
                 if (context.mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                        content: Text(
-                            'Event created — join code ${event.joinCode}')),
+                      content: Text(
+                        'Event created — join code ${event.joinCode}',
+                      ),
+                    ),
                   );
                 }
               },
@@ -254,12 +272,16 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(me.displayName,
-                              style:
-                                  Theme.of(context).textTheme.titleMedium),
-                          Text(me.headline,
-                              style: TextStyle(
-                                  color: context.tokens.textSecondary)),
+                          Text(
+                            me.displayName,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            me.headline,
+                            style: TextStyle(
+                              color: context.tokens.textSecondary,
+                            ),
+                          ),
                           const SizedBox(height: 10),
                           LinearProgressIndicator(
                             value: me.completeness,
@@ -273,8 +295,9 @@ class SettingsScreen extends StatelessWidget {
                             'Profile ${(me.completeness * 100).round()}%'
                             '${me.completeness < 1 ? ' — add more tags to match better' : ''}',
                             style: TextStyle(
-                                fontSize: 13,
-                                color: context.tokens.textSecondary),
+                              fontSize: 13,
+                              color: context.tokens.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -284,12 +307,30 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              style:
-                  OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
-              icon: const Icon(Icons.visibility_outlined),
-              label: const Text('What others see'),
-              onPressed: () => _showPreview(context, me),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 48),
+                    ),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit profile'),
+                    onPressed: () => _showEditProfile(context, me),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 48),
+                    ),
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('What others see'),
+                    onPressed: () => _showPreview(context, me),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 24),
           ],
@@ -315,8 +356,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 16),
-          Text('NOTIFICATIONS',
-              style: Theme.of(context).textTheme.labelSmall),
+          Text('NOTIFICATIONS', style: Theme.of(context).textTheme.labelSmall),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Waves received'),
@@ -367,28 +407,28 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.shield_outlined),
             title: const Text('Safety centre'),
             subtitle: const Text(
-                'How matching works, what others see, meeting tips'),
+              'How matching works, what others see, meeting tips',
+            ),
             onTap: () => _showSafety(context),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.block_outlined),
             title: Text('Blocked people (${state.blockedIds.length})'),
-            subtitle: const Text(
-                'Blocked people never appear in discovery'),
+            subtitle: const Text('Blocked people never appear in discovery'),
           ),
           const SizedBox(height: 24),
           OutlinedButton(
-            style:
-                OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
             onPressed: state.signOut,
             child: const Text('Sign out'),
           ),
           const SizedBox(height: 12),
           TextButton(
             style: TextButton.styleFrom(
-                foregroundColor: context.tokens.danger,
-                minimumSize: const Size(44, 48)),
+              foregroundColor: context.tokens.danger,
+              minimumSize: const Size(44, 48),
+            ),
             onPressed: () => _confirmDelete(context),
             child: const Text('Delete account'),
           ),
@@ -399,10 +439,120 @@ class SettingsScreen extends StatelessWidget {
               '(see README) to go live.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 13, color: context.tokens.textSecondary),
+                fontSize: 13,
+                color: context.tokens.textSecondary,
+              ),
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  void _showEditProfile(BuildContext context, UserProfile me) {
+    final name = TextEditingController(text: me.displayName);
+    final headline = TextEditingController(text: me.headline);
+    final answer = TextEditingController(text: me.promptAnswer);
+    var question = me.promptQuestion.isEmpty
+        ? profilePrompts.first
+        : me.promptQuestion;
+    String? photo = me.photoBase64;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            28 + MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Edit profile',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 16),
+              Center(
+                child: PhotoPickerAvatar(
+                  onPicked: (b64) => setSheet(() => photo = b64),
+                  child: Avatar(
+                    profile: me.copyWith(photoBase64: photo),
+                    size: 96,
+                    ring: true,
+                  ),
+                ),
+              ),
+              if (photo != null)
+                TextButton(
+                  onPressed: () => setSheet(() => photo = null),
+                  child: const Text('Remove photo'),
+                ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: name,
+                decoration: const InputDecoration(labelText: 'Display name'),
+                textCapitalization: TextCapitalization.words,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: headline,
+                decoration: const InputDecoration(labelText: 'Headline'),
+                textCapitalization: TextCapitalization.words,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Your prompt',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final q in profilePrompts)
+                    ChoiceChip(
+                      label: Text(q),
+                      selected: question == q,
+                      onSelected: (_) => setSheet(() => question = q),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: answer,
+                decoration: const InputDecoration(labelText: 'Your answer'),
+                textCapitalization: TextCapitalization.sentences,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () async {
+                  await state.updateProfile(
+                    me.copyWith(
+                      displayName: name.text.trim().isEmpty
+                          ? me.displayName
+                          : name.text.trim(),
+                      headline: headline.text.trim(),
+                      photoBase64: photo,
+                      clearPhoto: photo == null && me.photoBase64 != null,
+                      promptQuestion: answer.text.trim().isEmpty
+                          ? ''
+                          : question,
+                      promptAnswer: answer.text.trim(),
+                    ),
+                  );
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -417,8 +567,10 @@ class SettingsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('What others see',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'What others see',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
               'Exactly your public card when you are visible. Your exact '
@@ -437,20 +589,23 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(me.displayName,
-                              style:
-                                  Theme.of(context).textTheme.titleMedium),
-                          Text(me.headline,
-                              style: TextStyle(
-                                  color: context.tokens.textSecondary)),
+                          Text(
+                            me.displayName,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            me.headline,
+                            style: TextStyle(
+                              color: context.tokens.textSecondary,
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
                             children: [
                               for (final t in [
-                                if (me.tags.college.isNotEmpty)
-                                  me.tags.college,
+                                if (me.tags.college.isNotEmpty) me.tags.college,
                                 ...me.tags.hobbies.take(3),
                                 ...me.tags.languages.take(2),
                               ])
@@ -481,8 +636,10 @@ class SettingsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Safety centre',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Safety centre',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 16),
             const _SafetyPoint(
               title: 'You control visibility',
@@ -533,7 +690,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: context.tokens.danger),
+              backgroundColor: context.tokens.danger,
+            ),
             onPressed: () async {
               Navigator.pop(context);
               await state.deleteAccount();
